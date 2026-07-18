@@ -1,0 +1,126 @@
+import { sql } from "drizzle-orm";
+import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
+export const bookingInquiries = sqliteTable("booking_inquiries", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  referenceCode: text("reference_code").notNull().unique(),
+  status: text("status").notNull().default("new"),
+  idempotencyKey: text("idempotency_key").unique(),
+  ipHash: text("ip_hash").notNull().default(""),
+  fullName: text("full_name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone").notNull(),
+  preferredContact: text("preferred_contact").notNull(),
+  bestContactTime: text("best_contact_time").notNull().default(""),
+  organizationName: text("organization_name").notNull().default(""),
+  eventType: text("event_type").notNull(),
+  eventDate: text("event_date").notNull(),
+  alternateDate: text("alternate_date").notNull().default(""),
+  dateFlexible: integer("date_flexible", { mode: "boolean" }).notNull().default(false),
+  startTime: text("start_time").notNull(),
+  endTime: text("end_time").notNull(),
+  guestCount: integer("guest_count").notNull(),
+  guestAgeRange: text("guest_age_range").notNull().default(""),
+  venueName: text("venue_name").notNull().default(""),
+  city: text("city").notNull(),
+  venueType: text("venue_type").notNull(),
+  settingType: text("setting_type").notNull().default("Not sure"),
+  setupTime: text("setup_time").notNull().default(""),
+  powerAvailable: text("power_available").notNull().default("Not sure"),
+  accessNotes: text("access_notes").notNull().default(""),
+  venueContact: text("venue_contact").notNull().default(""),
+  insuranceRequired: text("insurance_required").notNull().default("Not sure"),
+  servicesJson: text("services_json").notNull(),
+  packagePreference: text("package_preference").notNull().default(""),
+  budgetRange: text("budget_range").notNull(),
+  musicStyle: text("music_style").notNull().default(""),
+  mustPlay: text("must_play").notNull().default(""),
+  doNotPlay: text("do_not_play").notNull().default(""),
+  cleanMusic: text("clean_music").notNull().default("Not sure"),
+  culturalDetails: text("cultural_details").notNull().default(""),
+  mcNeeds: text("mc_needs").notNull().default(""),
+  themeColors: text("theme_colors").notNull().default(""),
+  keyMoments: text("key_moments").notNull().default(""),
+  eventVision: text("event_vision").notNull().default(""),
+  logisticsNotes: text("logistics_notes").notNull().default(""),
+  howHeard: text("how_heard").notNull().default(""),
+  consent: integer("consent", { mode: "boolean" }).notNull(),
+  marketingConsent: integer("marketing_consent", { mode: "boolean" }).notNull().default(false),
+  followUpAt: text("follow_up_at").notNull().default(""),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+  index("booking_inquiries_status_idx").on(table.status),
+  index("booking_inquiries_event_date_idx").on(table.eventDate),
+  index("booking_inquiries_created_at_idx").on(table.createdAt),
+  index("booking_inquiries_ip_hash_idx").on(table.ipHash),
+]);
+
+export const inquiryNotes = sqliteTable("inquiry_notes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  inquiryReferenceCode: text("inquiry_reference_code").notNull(),
+  authorEmail: text("author_email").notNull(),
+  body: text("body").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [index("inquiry_notes_reference_idx").on(table.inquiryReferenceCode)]);
+
+export const inquiryActivity = sqliteTable("inquiry_activity", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  inquiryReferenceCode: text("inquiry_reference_code").notNull(),
+  activityType: text("activity_type").notNull(),
+  summary: text("summary").notNull(),
+  actorEmail: text("actor_email").notNull().default("system"),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [index("inquiry_activity_reference_idx").on(table.inquiryReferenceCode)]);
+
+export const availabilityBlocks = sqliteTable("availability_blocks", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  startAt: text("start_at").notNull(),
+  endAt: text("end_at").notNull(),
+  status: text("status").notNull().default("unavailable"),
+  label: text("label").notNull().default(""),
+  inquiryReferenceCode: text("inquiry_reference_code").notNull().default(""),
+  notes: text("notes").notNull().default(""),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [index("availability_blocks_range_idx").on(table.startAt, table.endAt)]);
+
+export const quotes = sqliteTable("quotes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  quoteNumber: text("quote_number").notNull().unique(),
+  inquiryReferenceCode: text("inquiry_reference_code").notNull(),
+  status: text("status").notNull().default("draft"),
+  subtotalCents: integer("subtotal_cents").notNull().default(0),
+  discountCents: integer("discount_cents").notNull().default(0),
+  travelFeeCents: integer("travel_fee_cents").notNull().default(0),
+  taxCents: integer("tax_cents").notNull().default(0),
+  totalCents: integer("total_cents").notNull().default(0),
+  expiresAt: text("expires_at").notNull().default(""),
+  customerNote: text("customer_note").notNull().default(""),
+  internalNote: text("internal_note").notNull().default(""),
+  sentAt: text("sent_at").notNull().default(""),
+  acceptedAt: text("accepted_at").notNull().default(""),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [index("quotes_inquiry_idx").on(table.inquiryReferenceCode)]);
+
+export const quoteItems = sqliteTable("quote_items", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  quoteNumber: text("quote_number").notNull(),
+  description: text("description").notNull(),
+  quantity: integer("quantity").notNull().default(1),
+  unitPriceCents: integer("unit_price_cents").notNull().default(0),
+  sortOrder: integer("sort_order").notNull().default(0),
+}, (table) => [index("quote_items_quote_idx").on(table.quoteNumber)]);
+
+export const notificationOutbox = sqliteTable("notification_outbox", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  eventType: text("event_type").notNull(),
+  destination: text("destination").notNull(),
+  templateKey: text("template_key").notNull(),
+  payloadJson: text("payload_json").notNull(),
+  status: text("status").notNull().default("pending"),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error").notNull().default(""),
+  sentAt: text("sent_at").notNull().default(""),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [index("notification_outbox_status_idx").on(table.status, table.createdAt)]);

@@ -1,0 +1,31 @@
+CREATE TABLE `booking_inquiries` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`reference_code` text NOT NULL,
+	`status` text DEFAULT 'new' NOT NULL,
+	`full_name` text NOT NULL,
+	`email` text NOT NULL,
+	`phone` text NOT NULL,
+	`event_type` text NOT NULL,
+	`event_date` text NOT NULL,
+	`start_time` text NOT NULL,
+	`end_time` text NOT NULL,
+	`guest_count` integer NOT NULL,
+	`venue_name` text DEFAULT '' NOT NULL,
+	`city` text NOT NULL,
+	`venue_type` text NOT NULL,
+	`services_json` text NOT NULL,
+	`budget_range` text NOT NULL,
+	`music_style` text DEFAULT '' NOT NULL,
+	`must_play` text DEFAULT '' NOT NULL,
+	`do_not_play` text DEFAULT '' NOT NULL,
+	`mc_needs` text DEFAULT '' NOT NULL,
+	`event_vision` text DEFAULT '' NOT NULL,
+	`logistics_notes` text DEFAULT '' NOT NULL,
+	`preferred_contact` text NOT NULL,
+	`how_heard` text DEFAULT '' NOT NULL,
+	`consent` integer NOT NULL,
+	`created_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL,
+	`updated_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `booking_inquiries_reference_code_unique` ON `booking_inquiries` (`reference_code`);
